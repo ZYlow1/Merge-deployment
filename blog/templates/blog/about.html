@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}关于我 - {{ site_settings.site_name|default:'我的博客' }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- 个人介绍卡片 -->
+            <div class="card mb-5" data-aos="fade-up">
+                <div class="card-body text-center py-5">
+                    {% if user_profile and user_profile.avatar %}
+                        <img src="{{ user_profile.avatar.url }}" alt="头像" class="rounded-circle mb-4" width="150" height="150" style="object-fit: cover;">
+                    {% else %}
+                        <img src="{% static 'images/avatar.jpg' %}" alt="头像" class="rounded-circle mb-4" width="150" height="150" style="object-fit: cover;">
+                    {% endif %}
+                    
+                    <h1 class="display-6 fw-bold mb-3">
+                        {% if author %}
+                            {{ author.username }}
+                        {% else %}
+                            {{ site_settings.site_name|default:'博主昵称' }}
+                        {% endif %}
+                    </h1>
+                    
+                    <p class="lead text-muted mb-4">
+                        {% if user_profile and user_profile.bio %}
+                            {{ user_profile.bio }}
+                        {% else %}
+                            {{ site_settings.site_description|default:'热爱技术，喜欢分享知识的程序员' }}
+                        {% endif %}
+                    </p>
+                    
+                    <div class="row text-center mb-4">
+                        <div class="col-md-4">
+                            <div class="border-end">
+                                <h4 class="fw-bold text-primary">{{ total_posts }}</h4>
+                                <p class="text-muted mb-0">篇文章</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border-end">
+                                <h4 class="fw-bold text-success">{{ total_views }}</h4>
+                                <p class="text-muted mb-0">次浏览</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h4 class="fw-bold text-warning">{{ total_comments }}</h4>
+                            <p class="text-muted mb-0">条评论</p>
+                        </div>
+                    </div>
+                    
+                    <div class="social-links">
+                        {% if user_profile and user_profile.github %}
+                            <a href="{{ user_profile.github }}" target="_blank" class="btn btn-outline-dark me-2">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                        {% endif %}
+                        {% if user_profile and user_profile.twitter %}
+                            <a href="{{ user_profile.twitter }}" target="_blank" class="btn btn-outline-primary me-2">
+                                <i class="fab fa-x-twitter"></i> Twitter
+                            </a>
+                        {% endif %}
+                        {% if user_profile and user_profile.website %}
+                            <a href="{{ user_profile.website }}" target="_blank" class="btn btn-outline-info me-2">
+                                <i class="fas fa-globe"></i> 个人网站
+                            </a>
+                        {% endif %}
+                        {% if user_profile and user_profile.linkedin %}
+                            <a href="{{ user_profile.linkedin }}" target="_blank" class="btn btn-outline-primary me-2">
+                                <i class="fab fa-linkedin"></i> LinkedIn
+                            </a>
+                        {% endif %}
+                        <a href="mailto:{% if author %}{{ author.email }}{% else %}example@email.com{% endif %}" class="btn btn-outline-success">
+                            <i class="fas fa-envelope"></i> 联系我
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关于内容 -->
+            <div class="card mb-5" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user me-2"></i>关于我
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="post-content">
+                        <p>你好！欢迎来到我的个人博客。我是一名热爱技术的程序员，专注于Web开发和Python编程。</p>
+                        
+                        <h4>技术栈</h4>
+                        <p>我主要使用以下技术进行开发：</p>
+                        <ul>
+                            <li><strong>后端：</strong>Python, Django</li>
+                            <li><strong>前端：</strong>HTML, CSS, JavaScript</li>
+                            <li><strong>数据库：</strong>MySQL</li>
+                            <li><strong>工具：</strong>Git, Docker, Linux</li>
+                        </ul>
+                        
+                        <h4>博客目标</h4>
+                        <p>这个博客的主要目标是：</p>
+                        <ul>
+                            <li>分享我在编程过程中的经验和心得</li>
+                            <li>记录学习新技术的过程和总结</li>
+                            <li>与其他开发者交流和讨论技术问题</li>
+                            <li>帮助初学者更好地理解编程概念</li>
+                        </ul>
+                        
+                        <h4>联系方式</h4>
+                        <p>如果你有任何问题或建议，欢迎通过以下方式联系我：</p>
+                        <ul>
+                            <li>邮箱：{% if author %}{{ author.email }}{% else %}example@email.com{% endif %}</li>
+                            {% if user_profile and user_profile.github %}
+                                <li>GitHub：<a href="{{ user_profile.github }}" target="_blank">{{ user_profile.github }}</a></li>
+                            {% endif %}
+                            {% if user_profile and user_profile.website %}
+                                <li>个人网站：<a href="{{ user_profile.website }}" target="_blank">{{ user_profile.website }}</a></li>
+                            {% endif %}
+                            {% if user_profile and user_profile.twitter %}
+                                <li>Twitter：<a href="{{ user_profile.twitter }}" target="_blank">{{ user_profile.twitter }}</a></li>
+                            {% endif %}
+                            <li>微信：请发邮件获取</li>
+                        </ul>
+                        
+                        <blockquote class="blockquote">
+                            <p>"True innovation often comes from the small startup who is lean enough to launch a market but lacks the heft to own it"</p>
+                            <footer class="blockquote-footer">Timm Martin</footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 技能展示 -->
+            <div class="card mb-5" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-code me-2"></i>技能水平
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Python</span>
+                                <span>50%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-primary" style="width: 50%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>Django</span>
+                                <span>55%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: 55%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>JavaScript</span>
+                                <span>40%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <span>MySQL</span>
+                                <span>40%</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" style="width: 40%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 时间线 -->
+            <div class="card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-history me-2"></i>学习历程
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h5>2024年</h5>
+                                <p>开始学习Django框架，创建了这个个人博客</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h5>2023年</h5>
+                                <p>深入学习Python编程，掌握了面向对象编程</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <h5>2022年</h5>
+                                <p>开始接触Web开发，学习HTML、CSS和JavaScript</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h5>2021年</h5>
+                                <p>编程入门，学习了第一门编程语言Python</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

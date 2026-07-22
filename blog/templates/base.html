@@ -1,0 +1,320 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="
+            {% block meta_description %}{{ site_settings.site_description|default:'个人博客网站' }}{% endblock %}">
+    <meta name="keywords"
+          content="{% block meta_keywords %}{{ site_settings.site_keywords|default:'博客,技术,分享' }}{% endblock %}">
+    <meta name="author" content="{% block meta_author %}{{ site_settings.site_name }}{% endblock %}">
+
+    <title>{% block title %}{{ site_settings.site_name|default:'我的博客' }}{% endblock %}</title>
+
+    <!-- Favicon -->
+    {% if site_settings.favicon %}
+        <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
+    {% endif %}
+
+    <!-- Google Fonts Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Bootstrap CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <!-- Font Awesome - 本地优化版本 -->
+    <link rel="stylesheet" href="{% static 'css/fontawesome-optimized.css' %}">
+
+    <!-- 字体设置 -->
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+    </style>
+
+    <!-- Prism.js for code highlighting - 本地版本 -->
+    <link href="{% static 'css/prism-tomorrow.min.css' %}" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'blog:post_list' %}">
+            {% if site_settings.site_logo %}
+                <img src="{{ site_settings.site_logo.url }}" alt="{{ site_settings.site_name }}" height="30"
+                     class="me-2">
+            {% endif %}
+            {{ site_settings.site_name|default:'我的博客' }}
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'blog:post_list' %}">
+                        <i class="fas fa-home me-1"></i>首页
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-folder me-1"></i>分类
+                    </a>
+                    <ul class="dropdown-menu">
+                        {% for category in categories %}
+                            <li><a class="dropdown-item" href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+                            </li>
+                            {% empty %}
+                            <li><span class="dropdown-item text-muted">暂无分类</span></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'blog:archive' %}">
+                        <i class="fas fa-archive me-1"></i>归档
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'blog:about' %}">
+                        <i class="fas fa-user me-1"></i>关于
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Search Form -->
+            <form class="d-flex me-3" method="get" action="{% url 'blog:search' %}">
+                <div class="input-group">
+                    <input class="form-control" type="search" name="q" placeholder="搜索文章..."
+                           value="{{ request.GET.q }}">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Theme Toggle Button -->
+            <button class="btn btn-outline-light me-3" id="theme-toggle" title="切换主题">
+                <i class="fas fa-sun" id="theme-icon"></i>
+            </button>
+
+            <!-- User Menu -->
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>{{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if user.is_superuser %}
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}">
+                                    <i class="fas fa-cog me-2"></i>管理后台
+                                </a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                            {% endif %}
+                            <li><form action="{% url 'logout' %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">
+                                    <i class="fas fa-sign-out-alt me-2"></i>退出登录
+                                </button>
+                            </form></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>登录
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="bg-dark text-light py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-3">{{ site_settings.site_name|default:'我的博客' }}</h5>
+                <p class="text-muted">{{ site_settings.site_description|default:'分享技术与生活的个人博客' }}</p>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3">快速链接</h6>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'blog:post_list' %}" class="text-muted text-decoration-none">首页</a></li>
+                    <li><a href="{% url 'blog:archive' %}" class="text-muted text-decoration-none">归档</a></li>
+                    <li><a href="{% url 'blog:about' %}" class="text-muted text-decoration-none">关于</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6 class="fw-bold mb-3">联系方式</h6>
+                <div class="social-links">
+                    {% if author_profile and author_profile.github %}
+                        <a href="{{ author_profile.github }}" target="_blank" class="text-muted me-3" title="GitHub">
+                            <i class="fab fa-github fa-lg"></i>
+                        </a>
+                    {% endif %}
+                    {% if author_profile and author_profile.twitter %}
+                        <a href="{{ author_profile.twitter }}" target="_blank" class="text-muted me-3" title="X">
+                            <i class="fab fa-x-twitter fa-lg"></i>
+                        </a>
+                    {% endif %}
+                    {% if author_profile and author_profile.website %}
+                        <a href="{{ author_profile.website }}" target="_blank" class="text-muted me-3" title="个人网站">
+                            <i class="fas fa-globe fa-lg"></i>
+                        </a>
+                    {% endif %}
+                    {% if author_profile and author_profile.linkedin %}
+                        <a href="{{ author_profile.linkedin }}" target="_blank" class="text-muted me-3"
+                           title="LinkedIn">
+                            <i class="fab fa-linkedin fa-lg"></i>
+                        </a>
+                    {% endif %}
+                    <a href="mailto:
+                            {% if author_profile and author_profile.user.email %}{{ author_profile.user.email }}{% else %}example@email.com{% endif %}"
+                       class="text-muted me-3" title="邮箱">
+                        <i class="fas fa-envelope fa-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p class="text-muted mb-0">
+                    {{ site_settings.footer_text|default:'© 2024 我的博客. All rights reserved.' }}
+                    <br><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2025146025号</a>
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="text-muted mb-0">
+                    Powered by <a href="https://www.djangoproject.com/" class="text-decoration-none">Django</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- AOS Animation Library -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+<!-- Prism.js for code highlighting - 本地版本 -->
+<script src="{% static 'js/prism-core.min.js' %}"></script>
+<script src="{% static 'js/prism-autoloader.min.js' %}"></script>
+
+<!-- Custom JS -->
+<script src="{% static 'js/main.js' %}"></script>
+
+<!-- AOS Initialization -->
+<script>
+    // 初始化 AOS 动画库
+    document.addEventListener('DOMContentLoaded', function() {
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100,
+            easing: 'ease-out-cubic',
+        });
+    });
+</script>
+
+<!-- Theme Toggle Script -->
+<script>
+    // 主题切换功能
+    document.addEventListener('DOMContentLoaded', function () {
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        // 从localStorage获取保存的主题
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        document.documentElement.classList.toggle('dark', currentTheme === 'dark');
+        updateThemeIcon(currentTheme);
+
+        // 主题切换事件
+        themeToggle.addEventListener('click', function () {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.documentElement.classList.toggle('dark', newTheme === 'dark');
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+
+            // 显示切换提示
+            showThemeNotification(newTheme);
+        });
+
+        // 更新主题图标
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.className = 'fas fa-moon';
+                themeToggle.title = '切换到浅色模式';
+            } else {
+                themeIcon.className = 'fas fa-sun';
+                themeToggle.title = '切换到深色模式';
+            }
+        }
+
+        // 显示主题切换提示
+        function showThemeNotification(theme) {
+            const message = theme === 'dark' ? '已切换到深色模式' : '已切换到浅色模式';
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${theme === 'dark' ? 'dark' : 'light'} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1050; max-width: 300px;';
+            alertDiv.innerHTML = `
+                    <i class="fas fa-${theme === 'dark' ? 'moon' : 'sun'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+
+            document.body.appendChild(alertDiv);
+
+            // 3秒后自动消失
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        }
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+<!-- Analytics -->
+{% if site_settings.analytics_code %}
+    {{ site_settings.analytics_code|safe }}
+{% endif %}
+</body>
+</html>
+

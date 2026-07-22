@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}通知中心{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell"></i> 通知中心
+                    </h5>
+                    <button class="btn btn-sm btn-outline-primary" id="markAllReadBtn">
+                        <i class="fas fa-check-double"></i> 全部标记为已读
+                    </button>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div id="notificationsList">
+                        <!-- 通知列表将通过AJAX加载 -->
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.notification-item {
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.3s ease;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+
+.notification-item.unread {
+    background-color: #f0f8ff;
+    border-left: 4px solid #007bff;
+}
+
+.notification-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-time {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.notification-type-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: white;
+}
+
+.notification-type-comment { background-color: #28a745; }
+.notification-type-like { background-color: #dc3545; }
+.notification-type-follow { background-color: #007bff; }
+.notification-type-reply { background-color: #ffc107; color: #000; }
+.notification-type-favorite { background-color: #fd7e14; }
+.notification-type-post { background-color: #6f42c1; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadNotifications();
+    
+    // 全部标记为已读
+    document.getElementById('markAllReadBtn').addEventListener('click', function() {
+        fetch('/ajax/notifications/read-all/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showMessage(data.message, 'success');
+                loadNotifications(); // 重新加载通知列表
+            } else {
+                showMessage(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showMessage('操作失败，请重试', 'error');
+        });
+    });
+});
+
+function loadNotifications() {
+    fetch('/ajax/notifications/')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            renderNotifications(data.notifications);
+            updateNotificationBadge(data.unread_count);
+        } else {
+            document.getElementById('notificationsList').innerHTML = 
+                '<div class="text-center py-4"><p class="text-muted">加载失败</p></div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('notificationsList').innerHTML = 
+            '<div class="text-center py-4"><p class="text-muted">加载失败</p></div>';
+    });
+}
+
+function renderNotifications(notifications) {
+    const container = document.getElementById('notificationsList');
+    
+    if (notifications.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                <p class="text-muted">暂无通知</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    notifications.forEach(notification => {
+        const unreadClass = notification.is_read ? '' : 'unread';
+        const typeIcon = getNotificationTypeIcon(notification.type);
+        
+        html += `
+            <div class="notification-item ${unreadClass} p-3" data-id="${notification.id}">
+                <div class="d-flex align-items-start">
+                    <div class="notification-type-icon notification-type-${notification.type} me-3">
+                        <i class="fas ${typeIcon}"></i>
+                    </div>
+                    
+                    <div class="notification-content">
+                        <h6 class="mb-1">${notification.title}</h6>
+                        <p class="mb-1 text-muted">${notification.message}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="notification-time">${notification.created_at}</small>
+                            <div>
+                                ${notification.link ? `<a href="${notification.link}" class="btn btn-sm btn-outline-primary me-2">查看</a>` : ''}
+                                ${!notification.is_read ? `<button class="btn btn-sm btn-outline-secondary mark-read-btn" data-id="${notification.id}">标记已读</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+    
+    // 绑定标记已读事件
+    container.querySelectorAll('.mark-read-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            markNotificationRead(this.dataset.id);
+        });
+    });
+}
+
+function getNotificationTypeIcon(type) {
+    const icons = {
+        'comment': 'fa-comment',
+        'reply': 'fa-reply',
+        'like': 'fa-heart',
+        'follow': 'fa-user-plus',
+        'favorite': 'fa-star',
+        'post': 'fa-file-alt'
+    };
+    return icons[type] || 'fa-bell';
+}
+
+function markNotificationRead(notificationId) {
+    fetch(`/ajax/notification/${notificationId}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // 移除未读样式
+            const notificationItem = document.querySelector(`[data-id="${notificationId}"]`);
+            if (notificationItem) {
+                notificationItem.classList.remove('unread');
+                const markReadBtn = notificationItem.querySelector('.mark-read-btn');
+                if (markReadBtn) {
+                    markReadBtn.remove();
+                }
+            }
+            
+            // 更新通知徽章
+            loadNotifications();
+        } else {
+            showMessage(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showMessage('操作失败，请重试', 'error');
+    });
+}
+
+function updateNotificationBadge(count) {
+    const badge = document.querySelector('.notification-badge');
+    if (badge) {
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : count;
+            badge.style.display = 'inline';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}
+</script>
+{% endblock %}
+

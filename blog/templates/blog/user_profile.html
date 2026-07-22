@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }}的个人资料{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- 用户信息卡片 -->
+        <div class="col-md-4">
+            <div class="card user-profile-card" data-aos="fade-up">
+                <div class="card-body text-center">
+                    <div class="profile-avatar mb-3">
+                        <img src="{{ profile_user.userprofile.get_avatar_url }}" 
+                             alt="{{ profile_user.username }}" 
+                             class="rounded-circle" 
+                             width="120" height="120">
+                    </div>
+                    
+                    <h4 class="card-title">{{ profile_user.get_full_name|default:profile_user.username }}</h4>
+                    <p class="text-muted">@{{ profile_user.username }}</p>
+                    
+                    {% if profile_user.userprofile.bio %}
+                        <p class="card-text">{{ profile_user.userprofile.bio }}</p>
+                    {% endif %}
+                    
+                    <div class="user-stats row text-center mb-3">
+                        <div class="col-4">
+                            <strong>{{ post_count }}</strong>
+                            <div class="text-muted small">文章</div>
+                        </div>
+                        <div class="col-4">
+                            <strong>{{ profile_user.userprofile.get_follower_count }}</strong>
+                            <div class="text-muted small">粉丝</div>
+                        </div>
+                        <div class="col-4">
+                            <strong>{{ profile_user.userprofile.get_following_count }}</strong>
+                            <div class="text-muted small">关注</div>
+                        </div>
+                    </div>
+                    
+                    {% if user.is_authenticated and user != profile_user %}
+                        <button class="btn btn-primary follow-btn" 
+                                data-user-id="{{ profile_user.id }}"
+                                data-following="{{ is_following|yesno:'true,false' }}">
+                            {% if is_following %}
+                                <i class="fas fa-user-minus"></i> 取消关注
+                            {% else %}
+                                <i class="fas fa-user-plus"></i> 关注
+                            {% endif %}
+                        </button>
+                    {% endif %}
+                    
+                    {% if user == profile_user %}
+                        <a href="{% url 'blog:edit_profile' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit"></i> 编辑资料
+                        </a>
+                    {% endif %}
+                </div>
+                
+                <!-- 用户详细信息 -->
+                <div class="card-footer">
+                    <div class="user-details">
+                        {% if profile_user.userprofile.location %}
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt text-muted"></i>
+                                <span>{{ profile_user.userprofile.location }}</span>
+                            </div>
+                        {% endif %}
+                        
+                        {% if profile_user.userprofile.website %}
+                            <div class="detail-item">
+                                <i class="fas fa-link text-muted"></i>
+                                <a href="{{ profile_user.userprofile.website }}" target="_blank">个人网站</a>
+                            </div>
+                        {% endif %}
+                        
+                        {% if profile_user.userprofile.github %}
+                            <div class="detail-item">
+                                <i class="fab fa-github text-muted"></i>
+                                <a href="{{ profile_user.userprofile.github }}" target="_blank">GitHub</a>
+                            </div>
+                        {% endif %}
+                        
+                        {% if profile_user.userprofile.twitter %}
+                            <div class="detail-item">
+                                <i class="fab fa-x-twitter text-muted"></i>
+                                <a href="{{ profile_user.userprofile.twitter }}" target="_blank">X</a>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="detail-item">
+                            <i class="fas fa-calendar text-muted"></i>
+                            <span>{{ profile_user.date_joined|date:"Y年m月" }} 加入</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 用户文章列表 -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#posts" role="tab">
+                                文章 ({{ post_count }})
+                            </a>
+                        </li>
+                        {% if user == profile_user %}
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#favorites" role="tab">
+                                    收藏 ({{ favorite_count }})
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- 文章列表 -->
+                        <div class="tab-pane fade show active" id="posts" role="tabpanel">
+                            {% if posts %}
+                                {% for post in posts %}
+                                    <article class="post-item mb-4 pb-4 border-bottom" data-aos="fade-up" data-aos-delay="{% widthratio forloop.counter0 1 100 %}">
+                                        <div class="row">
+                                            {% if post.featured_image %}
+                                                <div class="col-md-3">
+                                                    <img src="{{ post.featured_image.url }}" 
+                                                         alt="{{ post.title }}" 
+                                                         class="img-fluid rounded">
+                                                </div>
+                                                <div class="col-md-9">
+                                            {% else %}
+                                                <div class="col-md-12">
+                                            {% endif %}
+                                                <h5>
+                                                    <a href="{{ post.get_absolute_url }}" class="text-decoration-none">
+                                                        {{ post.title }}
+                                                    </a>
+                                                </h5>
+                                                
+                                                <p class="text-muted mb-2">{{ post.excerpt|truncatewords:30 }}</p>
+                                                
+                                                <div class="post-meta small text-muted">
+                                                    <span><i class="fas fa-calendar"></i> {{ post.published_at|date:"Y-m-d" }}</span>
+                                                    <span class="ms-3"><i class="fas fa-eye"></i> {{ post.views }}</span>
+                                                    <span class="ms-3"><i class="fas fa-heart"></i> {{ post.get_like_count }}</span>
+                                                    <span class="ms-3"><i class="fas fa-comment"></i> {{ post.comments.count }}</span>
+                                                    {% if post.category %}
+                                                        <span class="ms-3">
+                                                            <i class="fas fa-folder"></i> 
+                                                            <a href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                                
+                                <!-- 分页 -->
+                                {% if posts.has_other_pages %}
+                                    <nav aria-label="文章分页">
+                                        <ul class="pagination justify-content-center">
+                                            {% if posts.has_previous %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ posts.previous_page_number }}">上一页</a>
+                                                </li>
+                                            {% endif %}
+                                            
+                                            {% for num in posts.paginator.page_range %}
+                                                {% if posts.number == num %}
+                                                    <li class="page-item active">
+                                                        <span class="page-link">{{ num }}</span>
+                                                    </li>
+                                                {% else %}
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                                    </li>
+                                                {% endif %}
+                                            {% endfor %}
+                                            
+                                            {% if posts.has_next %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ posts.next_page_number }}">下一页</a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </nav>
+                                {% endif %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">还没有发表任何文章</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 收藏列表 -->
+                        {% if user == profile_user %}
+                            <div class="tab-pane fade" id="favorites" role="tabpanel">
+                                {% if favorite_posts %}
+                                    {% for post in favorite_posts %}
+                                        <article class="post-item mb-4 pb-4 border-bottom" data-aos="fade-up" data-aos-delay="{% widthratio forloop.counter0 1 100 %}">
+                                            <h6>
+                                                <a href="{{ post.get_absolute_url }}" class="text-decoration-none">
+                                                    {{ post.title }}
+                                                </a>
+                                            </h6>
+                                            <p class="text-muted small mb-2">{{ post.excerpt|truncatewords:20 }}</p>
+                                            <div class="post-meta small text-muted">
+                                                <span>作者：{{ post.author.username }}</span>
+                                                <span class="ms-3">{{ post.published_at|date:"Y-m-d" }}</span>
+                                            </div>
+                                        </article>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">还没有收藏任何文章</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.user-profile-card {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.profile-avatar img {
+    border: 3px solid #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.user-stats {
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
+    margin: 15px 0;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.detail-item i {
+    width: 20px;
+    margin-right: 8px;
+}
+
+.post-item:last-child {
+    border-bottom: none !important;
+}
+
+.follow-btn {
+    transition: all 0.3s ease;
+}
+</style>
+
+<script>
+// 关注/取消关注功能
+document.addEventListener('DOMContentLoaded', function() {
+    const followBtn = document.querySelector('.follow-btn');
+    
+    if (followBtn) {
+        followBtn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const isFollowing = this.dataset.following === 'true';
+            
+            fetch(`/ajax/user/${userId}/follow/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.following) {
+                        this.innerHTML = '<i class="fas fa-user-minus"></i> 取消关注';
+                        this.dataset.following = 'true';
+                    } else {
+                        this.innerHTML = '<i class="fas fa-user-plus"></i> 关注';
+                        this.dataset.following = 'false';
+                    }
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('操作失败，请重试', 'error');
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
+

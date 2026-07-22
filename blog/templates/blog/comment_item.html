@@ -1,0 +1,191 @@
+<!-- 单个评论项模板 -->
+<div class="comment-item" data-comment-id="{{ comment.id }}">
+    <div class="d-flex">
+        <div class="me-3">
+            <img src="{{ comment.author.userprofile.get_avatar_url }}" 
+                 alt="{{ comment.author.username }}" 
+                 class="comment-avatar">
+        </div>
+        
+        <div class="comment-content">
+            <div class="comment-header mb-2">
+                <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+                <small class="text-muted ms-2">{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+                {% if comment.parent %}
+                    <small class="text-muted ms-2">
+                        回复 <strong>{{ comment.parent.author.username }}</strong>
+                    </small>
+                {% endif %}
+            </div>
+            
+            <div class="comment-text mb-2">
+                {{ comment.content|linebreaks }}
+            </div>
+            
+            <div class="comment-actions">
+                {% if user.is_authenticated %}
+                    <button class="btn btn-sm btn-link p-0 me-3 comment-like-btn" 
+                            data-comment-id="{{ comment.id }}"
+                            data-liked="{{ comment.is_liked_by:user|yesno:'true,false' }}">
+                        <i class="fas fa-heart"></i>
+                        <span class="like-count">{{ comment.get_like_count }}</span>
+                    </button>
+                    
+                    <button class="btn btn-sm btn-link p-0 me-3 reply-btn" 
+                            data-comment-id="{{ comment.id }}">
+                        <i class="fas fa-reply"></i> 回复
+                    </button>
+                {% else %}
+                    <span class="text-muted small">
+                        <i class="fas fa-heart"></i> {{ comment.get_like_count }}
+                    </span>
+                {% endif %}
+                
+                {% if user == comment.author %}
+                    <button class="btn btn-sm btn-link p-0 text-danger delete-comment-btn" 
+                            data-comment-id="{{ comment.id }}">
+                        <i class="fas fa-trash"></i> 删除
+                    </button>
+                {% endif %}
+            </div>
+            
+            <!-- 回复表单 -->
+            <div class="reply-form" id="replyForm{{ comment.id }}" style="display: none;">
+                <form class="reply-form-inner" data-parent-id="{{ comment.id }}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <textarea class="form-control" 
+                                  rows="3" 
+                                  placeholder="回复 {{ comment.author.username }}..."
+                                  required></textarea>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-sm btn-secondary me-2 cancel-reply-btn">取消</button>
+                        <button type="submit" class="btn btn-sm btn-primary">回复</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 回复列表 -->
+    {% if comment.replies.all %}
+        <div class="replies">
+            {% for reply in comment.replies.all %}
+                {% if reply.is_approved %}
+                    {% include 'blog/comment_item.html' with comment=reply %}
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 评论点赞
+    document.querySelectorAll('.comment-like-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.dataset.commentId;
+            
+            fetch(`/ajax/comment/${commentId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.dataset.liked = data.liked;
+                    this.querySelector('.like-count').textContent = data.like_count;
+                    
+                    if (data.liked) {
+                        this.classList.add('liked');
+                    } else {
+                        this.classList.remove('liked');
+                    }
+                    
+                    showMessage(data.message, 'success');
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('操作失败，请重试', 'error');
+            });
+        });
+    });
+    
+    // 回复按钮
+    document.querySelectorAll('.reply-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const commentId = this.dataset.commentId;
+            const replyForm = document.getElementById(`replyForm${commentId}`);
+            
+            // 隐藏其他回复表单
+            document.querySelectorAll('.reply-form').forEach(form => {
+                if (form.id !== `replyForm${commentId}`) {
+                    form.style.display = 'none';
+                }
+            });
+            
+            // 切换当前回复表单
+            if (replyForm.style.display === 'none') {
+                replyForm.style.display = 'block';
+                replyForm.querySelector('textarea').focus();
+            } else {
+                replyForm.style.display = 'none';
+            }
+        });
+    });
+    
+    // 取消回复
+    document.querySelectorAll('.cancel-reply-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.closest('.reply-form').style.display = 'none';
+        });
+    });
+    
+    // 提交回复
+    document.querySelectorAll('.reply-form-inner').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const parentId = this.dataset.parentId;
+            const content = this.querySelector('textarea').value.trim();
+            
+            if (!content) {
+                showMessage('回复内容不能为空', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('content', content);
+            formData.append('parent_id', parentId);
+            formData.append('csrfmiddlewaretoken', getCookie('csrftoken'));
+            
+            fetch(`/ajax/post/{{ post.id }}/comment/`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    // 重新加载页面显示新回复
+                    location.reload();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('回复失败，请重试', 'error');
+            });
+        });
+    });
+});
+</script>
+
