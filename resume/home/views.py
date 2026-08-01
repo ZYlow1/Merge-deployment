@@ -10,6 +10,9 @@ def home(request):
     return render(request, "home.html", {
         "personal": PERSONAL,
         "tech_tags": TECH_TAGS,
+        "projects_count": len(PROJECTS),
+        "competitions_count": len(COMPETITIONS),
+        "directions_count": len(SKILL_CATEGORIES),
         "active": "home",
     })
 

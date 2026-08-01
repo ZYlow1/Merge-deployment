@@ -10,7 +10,7 @@
           content="{% block meta_keywords %}{{ site_settings.site_keywords|default:'博客,技术,分享' }}{% endblock %}">
     <meta name="author" content="{% block meta_author %}{{ site_settings.site_name }}{% endblock %}">
 
-    <title>{% block title %}{{ site_settings.site_name|default:'我的博客' }}{% endblock %}</title>
+    <title>{% block title %}{{ site_settings.site_name|default:'张以勒 | 项目展示与技术记录' }}{% endblock %}</title>
 
     <!-- Favicon -->
     {% if site_settings.favicon %}
@@ -60,7 +60,7 @@
                 <img src="{{ site_settings.site_logo.url }}" alt="{{ site_settings.site_name }}" height="30"
                      class="me-2">
             {% endif %}
-            {{ site_settings.site_name|default:'我的博客' }}
+            {{ site_settings.site_name|default:'张以勒 | 项目展示与技术记录' }}
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -161,7 +161,7 @@
     <div class="container">
         <div class="row">
             <div class="col-md-6">
-                <h5 class="fw-bold mb-3">{{ site_settings.site_name|default:'我的博客' }}</h5>
+                <h5 class="fw-bold mb-3">{{ site_settings.site_name|default:'张以勒 | 项目展示与技术记录' }}</h5>
                 <p class="text-muted">{{ site_settings.site_description|default:'分享技术与生活的个人博客' }}</p>
             </div>
             <div class="col-md-3">
@@ -208,7 +208,7 @@
         <div class="row align-items-center">
             <div class="col-md-6">
                 <p class="text-muted mb-0">
-                    {{ site_settings.footer_text|default:'© 2024 我的博客. All rights reserved.' }}
+                    {{ site_settings.footer_text|default:'© 2024 张以勒 | 项目展示与技术记录. All rights reserved.' }}
                     <br><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2025146025号</a>
                 </p>
             </div>

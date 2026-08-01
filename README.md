@@ -107,4 +107,8 @@ certbot renew               # 手动续期 SSL 证书
 
 ## 许可证
 
+本项目基于 [GNU General Public License v3.0](LICENSE)（GPL v3.0）发布。
+
+你可以自由使用、复制、修改和再分发本项目，但任何修改后的版本或衍生作品也必须以 GPL v3.0 许可发布，并保留版权声明。完整许可条款见 [LICENSE](LICENSE) 文件。
+
 © 张以勒 | 浙ICP备2025146025号

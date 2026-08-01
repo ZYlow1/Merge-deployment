@@ -217,7 +217,7 @@ class UserProfile(models.Model):
 
 class SiteSettings(models.Model):
     """网站设置"""
-    site_name = models.CharField('网站名称', max_length=100, default='我的博客')
+    site_name = models.CharField('网站名称', max_length=100, default='张以勒 | 项目展示与技术记录')
     site_description = models.TextField('网站描述', max_length=500, blank=True)
     site_keywords = models.CharField('网站关键词', max_length=200, blank=True)
     site_logo = models.ImageField('网站Logo', upload_to='site/', blank=True, null=True)

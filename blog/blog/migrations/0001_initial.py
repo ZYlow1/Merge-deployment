@@ -36,7 +36,7 @@ class Migration(migrations.Migration):
             name='SiteSettings',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('site_name', models.CharField(default='我的博客', max_length=100, verbose_name='网站名称')),
+                ('site_name', models.CharField(default='张以勒 | 项目展示与技术记录', max_length=100, verbose_name='网站名称')),
                 ('site_description', models.TextField(blank=True, max_length=500, verbose_name='网站描述')),
                 ('site_keywords', models.CharField(blank=True, max_length=200, verbose_name='网站关键词')),
                 ('site_logo', models.ImageField(blank=True, null=True, upload_to='site/', verbose_name='网站Logo')),

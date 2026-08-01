@@ -4,11 +4,12 @@
 PERSONAL = {
     "name": "张以勒",
     "name_en": "Yile Zhang",
-    "title": "Python 开发 / AI 应用开发",
+    "title": "项目展示与技术记录",
+    "position": "Python 开发 / AI 应用开发",
     "subtitle": "计算机科学与技术背景",
     "description": "专注于 Python 开发、人工智能应用和数据分析方向。",
     "hero_tagline": "Building software with Python, AI and cloud technologies",
-    "email": "18957760819@163.com",
+    "email": "zygeli05@gmail.com",
     "github": "https://github.com/ZYlow1",
     "blog_url": "/blog/",
     "status": "Looking for opportunities",
@@ -171,7 +172,7 @@ COMPETITIONS = [
         "award": "省赛二等奖",
         "direction": None,
         "skills_displayed": ["数学建模", "数据分析", "问题解决"],
-        "cert": "certificates/shuxue_jianmo.png",
+        "cert": "certificates/shuxue_jianmo.jpg",
         "is_pdf": False,
     },
     {
@@ -180,7 +181,7 @@ COMPETITIONS = [
         "award": "国赛铜奖",
         "direction": None,
         "skills_displayed": ["算法基础", "程序设计"],
-        "cert": "certificates/tiantisai.png",
+        "cert": "certificates/tiantisai.jpg",
         "is_pdf": False,
     },
     {
@@ -189,7 +190,7 @@ COMPETITIONS = [
         "award": "国赛铜奖",
         "direction": None,
         "skills_displayed": ["算法设计", "程序设计", "问题求解"],
-        "cert": "certificates/matibei.png",
+        "cert": "certificates/matibei.jpg",
         "is_pdf": False,
     },
     {
@@ -198,7 +199,7 @@ COMPETITIONS = [
         "award": "省赛二等奖",
         "direction": None,
         "skills_displayed": ["模型设计", "数据处理", "算法实践"],
-        "cert": "certificates/zhongguo_yidong.png",
+        "cert": "certificates/zhongguo_yidong.jpg",
         "is_pdf": False,
     },
     {
@@ -207,7 +208,7 @@ COMPETITIONS = [
         "award": "省赛二等奖",
         "direction": None,
         "skills_displayed": ["软件开发", "项目设计", "团队协作"],
-        "cert": "certificates/mayi_shuzimali.png",
+        "cert": "certificates/mayi_shuzimali.jpg",
         "is_pdf": False,
     },
     {

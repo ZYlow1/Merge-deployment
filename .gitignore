@@ -1,6 +1,17 @@
 # 环境变量（含密码）
 .env
 
+# SQLite 数据库（本地数据）
+*.sqlite3
+
+# 部署打包文件
+certs.tar.gz
+resume-update.tar.gz
+
+# 原始独立项目副本（嵌套 git 仓库，非本仓库内容）
+django_blog/
+Resume website/
+
 # SSL 证书
 nginx/ssl/
 
